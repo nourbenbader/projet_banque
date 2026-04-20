@@ -1,0 +1,185 @@
+version: 2
+
+sources:
+  - name: tap_csv
+    database: postgres_airflow
+    schema: public
+
+    tables:
+
+      # ========================
+      # 🏦 AGENCES
+      # ========================
+      - name: stg_bkage
+        columns:
+          - name: age
+            description: "Code agence"
+            tests: [not_null, unique]
+          - name: lib
+            description: "Nom agence"
+
+      # ========================
+      # 👤 CLIENTS
+      # ========================
+      - name: stg_bkcli
+        columns:
+          - name: cli
+            description: "Identifiant client"
+            tests: [not_null, unique]
+
+          - name: nom
+            description: "Nom client"
+            tests: [not_null]
+
+          - name: pre
+            description: "Prénom"
+
+          - name: sexe
+            description: "Sexe"
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ['M', 'F']
+
+          - name: dna
+            description: "Date de naissance"
+
+          - name: age
+            description: "Code agence"
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('tap_csv', 'stg_bkage')
+                    field: age
+
+          - name: seg
+            description: "Segment client"
+
+          - name: sec
+            description: "Secteur activité"
+
+      # ========================
+      # 💳 COMPTES
+      # ========================
+      - name: stg_bkcom
+        columns:
+          - name: ncp
+            description: "Numéro compte"
+            tests: [not_null, unique]
+
+          - name: cli
+            description: "Client lié"
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('tap_csv', 'stg_bkcli')
+                    field: cli
+
+          - name: age
+            description: "Agence"
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('tap_csv', 'stg_bkage')
+                    field: age
+
+          - name: dev
+            description: "Devise"
+
+          - name: cpro
+            description: "Produit"
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('tap_csv', 'stg_bkprod')
+                    field: cpro
+
+      # ========================
+      # 📦 PRODUITS
+      # ========================
+      - name: stg_bkprod
+        columns:
+          - name: cpro
+            description: "Code produit"
+            tests: [not_null, unique]
+
+          - name: lib
+            description: "Libellé produit"
+
+          - name: cgam
+            description: "Gamme produit"
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('tap_csv', 'stg_bkgamp')
+                    field: cgam
+
+      # ========================
+      # 🎁 PACKS
+      # ========================
+      - name: stg_bkpack
+        columns:
+          - name: cpack
+            tests: [not_null, unique]
+
+          - name: lib
+
+          - name: ven
+            description: "Disponible à la vente"
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ['O', 'N']
+
+      # ========================
+      # 📊 GAMME PRODUIT
+      # ========================
+      - name: stg_bkgamp
+        columns:
+          - name: cgam
+            tests: [not_null, unique]
+
+          - name: lib
+
+      # ========================
+      # 📚 CHAPITRE
+      # ========================
+      - name: stg_bkchap
+        columns:
+          - name: cha
+            tests: [not_null, unique]
+
+          - name: lib
+
+      # ========================
+      # 👨‍💼 GESTIONNAIRE
+      # ========================
+      - name: stg_bkgestionnaire
+        columns:
+          - name: ges
+            tests: [not_null]
+
+          - name: age
+
+      # ========================
+      # 👨‍💻 UTILISATEURS
+      # ========================
+      - name: stg_evuti
+        columns:
+          - name: cuti
+            tests: [not_null, unique]
+
+          - name: ges
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ['O', 'N']
+
+      # ========================
+      # AUTRES TABLES (sans tests lourds)
+      # ========================
+      - name: stg_bkicli
+      - name: stg_bknom
+      - name: stg_bkprdcli
+      - name: stg_bkdosprt

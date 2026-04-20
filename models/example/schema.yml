@@ -1,0 +1,15 @@
+
+vversion: 2
+
+models:
+  - name: my_first_dbt_model
+    columns:
+      - name: id
+        tests:
+          - unique
+
+  - name: my_second_dbt_model
+    columns:
+      - name: id
+        tests:
+          - unique
